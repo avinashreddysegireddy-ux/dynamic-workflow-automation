@@ -1,0 +1,24 @@
+{
+  "name": "Leave Approval Workflow",
+  "inputs": { "employee": "text", "days": "number" },
+  "start": "receive",
+  "steps": [
+    { "id": "receive", "action": "log",
+      "params": { "message": "Leave request from {employee} for {days:g} day(s)" },
+      "next": "check_days" },
+    { "id": "check_days",
+      "condition": { "field": "days", "operator": "<=", "value": 2 },
+      "if_true": "auto_approve", "if_false": "manager_review" },
+    { "id": "auto_approve", "action": "set",
+      "params": { "field": "status", "value": "Approved" },
+      "next": "inform" },
+    { "id": "manager_review", "action": "set",
+      "params": { "field": "status", "value": "Pending manager approval" },
+      "next": "inform_manager" },
+    { "id": "inform_manager", "action": "notify",
+      "params": { "to": "Manager", "message": "Please review leave for {employee}" },
+      "next": "inform" },
+    { "id": "inform", "action": "notify",
+      "params": { "to": "Employee", "message": "{employee}, your leave status: {status}" } }
+  ]
+}
